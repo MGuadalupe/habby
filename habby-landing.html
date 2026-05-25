@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habby — Descubre tu próximo hobby</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --lime: #C8F135;
+    --coral: #FF5C3A;
+    --violet: #6B3FFF;
+    --cream: #FFF8EE;
+    --dark: #0F0F0F;
+    --text-muted: #666;
+    --radius: 20px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 5%;
+    background: rgba(255,248,238,0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(15,15,15,0.07);
+  }
+
+  /* LOGO SVG inline */
+  .logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-text {
+    font-family: 'Sora', sans-serif;
+    font-weight: 600;
+    font-size: 1.45rem;
+    letter-spacing: -0.03em;
+    color: var(--dark);
+  }
+  .logo-text span { color: var(--violet); }
+
+  .nav-badge {
+    background: var(--lime);
+    color: var(--dark);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 100px;
+    border: 1.5px solid var(--dark);
+    letter-spacing: 0.01em;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    padding: calc(72px + 5rem) 5% 5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .blob-1 { width: 480px; height: 480px; background: var(--violet); top: -80px; right: -60px; }
+  .blob-2 { width: 340px; height: 340px; background: var(--coral); bottom: 60px; left: -60px; }
+  .blob-3 { width: 220px; height: 220px; background: var(--lime); top: 45%; right: 18%; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--dark); color: #fff;
+    font-size: 0.78rem; font-weight: 500;
+    padding: 6px 15px; border-radius: 100px;
+    margin-bottom: 2rem;
+    width: fit-content;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-tag::before {
+    content: ''; display: block;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--lime);
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.4; transform:scale(1.5); }
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    max-width: 820px;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  h1 em {
+    font-weight: 700;
+    color: var(--violet);
+    position: relative;
+    display: inline-block;
+  }
+  h1 em::after {
+    content: '';
+    position: absolute;
+    bottom: 5px; left: 0; right: 0;
+    height: 5px;
+    background: var(--lime);
+    border-radius: 3px;
+    z-index: -1;
+  }
+
+  .hero-sub {
+    font-size: clamp(0.98rem, 1.8vw, 1.3rem);
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-top: 1.6rem;
+    max-width: 700px;
+    line-height: 1.75;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  /* FORM */
+  .waitlist-form {
+    margin-top: 2.8rem;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .waitlist-form input, .cta-form input {
+    flex: 1; min-width: 240px;
+    padding: 0.9rem 1.3rem;
+    font-size: 0.95rem;
+    font-family: 'Nunito', sans-serif;
+    background: #fff;
+    border: 1.5px solid rgba(15,15,15,0.2);
+    border-radius: 100px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .waitlist-form input:focus, .cta-form input:focus {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(107,63,255,0.12);
+  }
+  .waitlist-form input::placeholder, .cta-form input::placeholder { color: #bbb; }
+
+  .btn-primary {
+    padding: 0.9rem 1.8rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark);
+    color: #fff;
+    border: 1.5px solid var(--dark);
+    border-radius: 100px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--violet); }
+  .btn-primary:active { transform: none; box-shadow: none; }
+
+  .form-note {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    color: #aaa;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+
+  .success-msg {
+    display: none;
+    background: var(--lime);
+    border: 1.5px solid var(--dark);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.4rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-top: 1rem;
+    animation: fadeUp 0.4s ease both;
+    width: fit-content;
+  }
+
+  /* TICKER */
+  .ticker-wrap {
+    margin-top: 3.5rem;
+    overflow: hidden;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+  .ticker {
+    display: flex; gap: 10px;
+    animation: ticker 22s linear infinite;
+    width: max-content;
+  }
+  .ticker:hover { animation-play-state: paused; }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .pill {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 18px;
+    border-radius: 100px;
+    border: 1.5px solid rgba(15,15,15,0.15);
+    font-size: 0.87rem; font-weight: 500;
+    white-space: nowrap;
+    background: #fff;
+  }
+
+  /* ABOUT */
+  .about {
+    padding: 7rem 5%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--violet);
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    margin-bottom: 1.4rem;
+  }
+
+  .about-text { font-size: 1rem; color: var(--text-muted); line-height: 1.85; }
+
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .feature-card {
+    background: #fff;
+    border: 1.5px solid rgba(15,15,15,0.1);
+    border-radius: 16px;
+    padding: 1.3rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .feature-card:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 rgba(107,63,255,0.2); }
+  .feature-emoji { font-size: 1.6rem; margin-bottom: 0.6rem; }
+  .feature-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.35rem; }
+  .feature-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* HOW */
+  .how {
+    padding: 7rem 5%;
+    background: var(--dark);
+    color: #fff;
+  }
+  .how .section-header { text-align: center; margin-bottom: 4rem; }
+  .how .section-label { color: var(--lime); }
+  .how h2 { color: #fff; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+  .step {
+    padding: 2rem 1.4rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    background: rgba(255,255,255,0.04);
+    transition: background 0.2s;
+  }
+  .step:hover { background: rgba(255,255,255,0.07); }
+
+  .step-number {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--lime);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .step h3 { font-weight: 600; font-size: 1rem; margin-bottom: 0.6rem; }
+  .step p { font-size: 0.87rem; color: rgba(255,255,255,0.55); line-height: 1.7; }
+
+  /* PRICING */
+  .pricing { padding: 7rem 5%; text-align: center; }
+  .pricing .section-label { color: var(--coral); }
+
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 3rem;
+    max-width: 820px;
+    margin-left: auto; margin-right: auto;
+  }
+
+  .plan {
+    background: #fff;
+    border: 1.5px solid rgba(15,15,15,0.12);
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    text-align: left;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .plan:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 rgba(15,15,15,0.12); }
+
+  .plan.featured {
+    background: var(--violet);
+    color: #fff;
+    border-color: var(--violet);
+    transform: scale(1.03);
+  }
+  .plan.featured:hover { transform: scale(1.03) translate(-2px,-2px); box-shadow: 4px 4px 0 rgba(15,15,15,0.2); }
+
+  .plan-badge {
+    display: inline-block;
+    font-size: 0.7rem; font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 100px;
+    background: var(--lime); color: var(--dark);
+    border: 1px solid rgba(15,15,15,0.2);
+    margin-bottom: 1rem;
+    letter-spacing: 0.04em;
+  }
+  .plan.featured .plan-badge { background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.3); }
+
+  .plan-name { font-weight: 600; font-size: 1.1rem; }
+  .plan-price {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 2.6rem;
+    margin: 0.4rem 0;
+    letter-spacing: -0.04em;
+  }
+  .plan-price span { font-size: 0.95rem; font-weight: 400; opacity: 0.5; font-family: 'Nunito', sans-serif; }
+  .plan-desc { font-size: 0.82rem; opacity: 0.6; margin-bottom: 1.5rem; }
+
+  .plan-features { list-style: none; }
+  .plan-features li {
+    font-size: 0.85rem;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .plan.featured .plan-features li { border-color: rgba(255,255,255,0.12); }
+  .plan-features li::before { content: '✓'; font-weight: 700; color: var(--violet); font-size: 0.8rem; }
+  .plan.featured .plan-features li::before { color: var(--lime); }
+
+  /* CTA BOTTOM */
+  .cta-bottom {
+    padding: 6rem 5%;
+    text-align: center;
+    background: var(--lime);
+    border-top: 1.5px solid var(--dark);
+    border-bottom: 1.5px solid var(--dark);
+  }
+  .cta-bottom h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
+  .cta-bottom p { color: rgba(0,0,0,0.55); margin: 1rem 0 2.5rem; font-size: 1rem; }
+
+  .cta-form { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .cta-form input { max-width: 360px; background: #fff; }
+
+  .btn-dark {
+    padding: 0.9rem 1.8rem;
+    background: var(--dark); color: #fff;
+    border: 1.5px solid var(--dark);
+    border-radius: 100px;
+    font-size: 0.95rem; font-weight: 600;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-dark:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 rgba(0,0,0,0.25); }
+
+  footer {
+    padding: 2.2rem 5%;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+  .footer-copy { font-size: 0.82rem; color: var(--text-muted); }
+  footer a { color: inherit; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 768px) {
+    .about { grid-template-columns: 1fr; gap: 3rem; }
+    .steps { grid-template-columns: 1fr; }
+    .plans { grid-template-columns: 1fr; }
+    .plan.featured { transform: none; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    nav .nav-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo-wrap" href="#">
+    <!-- Logo mark -->
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="10" fill="#6B3FFF"/>
+      <!-- Smiling spark / hobby icon -->
+      <circle cx="16" cy="15" r="7" fill="none" stroke="#C8F135" stroke-width="2.2"/>
+      <path d="M12.5 15.5 Q16 19 19.5 15.5" stroke="#C8F135" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <circle cx="13.2" cy="13" r="1.1" fill="#fff"/>
+      <circle cx="18.8" cy="13" r="1.1" fill="#fff"/>
+      <!-- small star top right -->
+      <path d="M25 7 L25.6 8.8 L27.5 8.8 L26 9.9 L26.6 11.7 L25 10.6 L23.4 11.7 L24 9.9 L22.5 8.8 L24.4 8.8 Z" fill="#C8F135"/>
+    </svg>
+    <div class="logo-text">Hab<span>by</span></div>
+  </a>
+  <span class="nav-badge">Próximamente en Barcelona</span>
+</nav>
+
+<section class="hero">
+  <div class="hero-blob blob-1"></div>
+  <div class="hero-blob blob-2"></div>
+  <div class="hero-blob blob-3"></div>
+
+  <div class="hero-tag">Lista de espera abierta</div>
+
+  <h1>Tu próximo hobby<br>te está <em>esperando</em></h1>
+
+  <p class="hero-sub">
+    Habby conecta personas curiosas con profesores y talleres de canto, baile, cerámica, cocina y mucho más. Online y presencial.
+  </p>
+
+  <div class="waitlist-form" id="hero-form">
+    <input type="email" id="hero-email" placeholder="tucorreo@email.com" />
+    <button class="btn-primary" onclick="joinWaitlist('hero')">Unirme a la lista ✦</button>
+  </div>
+  <p class="form-note">Sin tarjeta. Sin compromiso. Gratis para siempre en el plan básico.</p>
+  <div class="success-msg" id="hero-success">🎉 ¡Genial! Ya estás en la lista. Te avisaremos cuando lancemos.</div>
+
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker"></div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="reveal">
+    <p class="section-label">¿Por qué Habby?</p>
+    <h2>El mundo está lleno de hobbies que todavía no conoces</h2>
+    <p class="about-text">
+      Wellhub democratizó el deporte. Habby hace lo mismo con los hobbies creativos. Un solo lugar para descubrir, reservar y disfrutar clases presenciales y online con los mejores profesores independientes.
+    </p>
+  </div>
+  <div class="features-grid reveal">
+    <div class="feature-card">
+      <div class="feature-emoji">🎨</div>
+      <div class="feature-title">Explora sin límites</div>
+      <div class="feature-desc">Canto, cerámica, baile, ilustración, cocina y mucho más.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-emoji">📍</div>
+      <div class="feature-title">Online y presencial</div>
+      <div class="feature-desc">Desde el sofá o en un taller cerca de ti.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-emoji">✨</div>
+      <div class="feature-title">2 clases gratis al mes</div>
+      <div class="feature-desc">Prueba sin compromiso. Amplías cuando quieras.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-emoji">🤝</div>
+      <div class="feature-title">Profesores verificados</div>
+      <div class="feature-desc">Curación humana. Cada profe pasa por selección.</div>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="section-header">
+    <p class="section-label">Cómo funciona</p>
+    <h2>Tres pasos para tu primer hobby</h2>
+  </div>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-number">01</div>
+      <h3>Explora el catálogo</h3>
+      <p>Filtra por categoría, formato o disponibilidad. Lee reseñas de otros habbers.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-number">02</div>
+      <h3>Reserva tu clase</h3>
+      <p>Usa tus créditos del mes. Sin complicaciones, sin llamadas.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-number">03</div>
+      <h3>Descubre qué te mueve</h3>
+      <p>Prueba hasta encontrar la disciplina que te haga sonreír.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pricing">
+  <p class="section-label reveal">Planes</p>
+  <h2 class="reveal">Empieza gratis, crece cuando quieras</h2>
+  <div class="plans">
+    <div class="plan reveal">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">0€<span>/mes</span></div>
+      <div class="plan-desc">Para curiosos que quieren explorar</div>
+      <ul class="plan-features">
+        <li>2 créditos al mes</li>
+        <li>Catálogo completo</li>
+        <li>Online y presencial</li>
+      </ul>
+    </div>
+    <div class="plan featured reveal">
+      <div class="plan-badge">Más popular</div>
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">9€<span>/mes</span></div>
+      <div class="plan-desc">Para habbers que quieren más</div>
+      <ul class="plan-features">
+        <li>6 créditos al mes</li>
+        <li>Catálogo completo</li>
+        <li>Online y presencial</li>
+        <li>Recomendaciones personalizadas</li>
+      </ul>
+    </div>
+    <div class="plan reveal">
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">19€<span>/mes</span></div>
+      <div class="plan-desc">Para los verdaderos apasionados</div>
+      <ul class="plan-features">
+        <li>15 créditos al mes</li>
+        <li>Catálogo completo</li>
+        <li>Online y presencial</li>
+        <li>Recomendaciones personalizadas</li>
+        <li>Acceso anticipado a novedades</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="cta-bottom">
+  <h2 class="reveal">¿Lista para tu primer hobby?</h2>
+  <p class="reveal">Únete a la lista de espera y sé de las primeras en acceder cuando lancemos.</p>
+  <div class="cta-form reveal">
+    <input type="email" id="cta-email" placeholder="tucorreo@email.com" />
+    <button class="btn-dark" onclick="joinWaitlist('cta')">Quiero acceso anticipado</button>
+  </div>
+  <div class="success-msg" id="cta-success" style="display:none; margin: 1rem auto 0;">🎉 ¡Ya estás dentro! Te avisamos muy pronto.</div>
+</section>
+
+<footer>
+  <a class="logo-wrap" href="#" style="text-decoration:none;">
+    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="10" fill="#6B3FFF"/>
+      <circle cx="16" cy="15" r="7" fill="none" stroke="#C8F135" stroke-width="2.2"/>
+      <path d="M12.5 15.5 Q16 19 19.5 15.5" stroke="#C8F135" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <circle cx="13.2" cy="13" r="1.1" fill="#fff"/>
+      <circle cx="18.8" cy="13" r="1.1" fill="#fff"/>
+    </svg>
+    <span class="logo-text" style="font-size:1.1rem;">Hab<span>by</span></span>
+  </a>
+  <p class="footer-copy">© 2025 Habby · Hecho con 💛 en Barcelona</p>
+  <p class="footer-copy"><a href="mailto:hola@habby.app">hola@habby.app</a></p>
+</footer>
+
+<script>
+const hobbies = [
+  { icon: '🎤', name: 'Canto' }, { icon: '💃', name: 'Baile flamenco' },
+  { icon: '🏺', name: 'Cerámica' }, { icon: '🎸', name: 'Guitarra' },
+  { icon: '🍝', name: 'Cocina italiana' }, { icon: '🖌️', name: 'Acuarela' },
+  { icon: '📸', name: 'Fotografía' }, { icon: '🧘', name: 'Yoga' },
+  { icon: '🪡', name: 'Ganchillo' }, { icon: '🎭', name: 'Teatro' },
+  { icon: '🥁', name: 'Batería' }, { icon: '🌿', name: 'Macramé' },
+  { icon: '✍️', name: 'Escritura creativa' }, { icon: '🕺', name: 'Hip-hop' },
+  { icon: '🧁', name: 'Repostería' }, { icon: '🎻', name: 'Violín' },
+];
+const ticker = document.getElementById('ticker');
+[...hobbies, ...hobbies].forEach(h => {
+  const pill = document.createElement('div');
+  pill.className = 'pill';
+  pill.innerHTML = `<span>${h.icon}</span>${h.name}`;
+  ticker.appendChild(pill);
+});
+
+const SUPABASE_URL = 'https://xrteqzmrhsvipfehmybj.supabase.co'
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhydGVxem1yaHN2aXBmZWhteWJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMjA5NjgsImV4cCI6MjA5Mjg5Njk2OH0.G-cYBuL7-TFd4UoJultZ-rwjgoa70XNbYEPr-bOvf4o'
+
+async function joinWaitlist(source) {
+  const input = document.getElementById(source === 'hero' ? 'hero-email' : 'cta-email');
+  const success = document.getElementById(source === 'hero' ? 'hero-success' : 'cta-success');
+  const form = source === 'hero' ? document.getElementById('hero-form') : null;
+
+  if (!input.value.trim() || !input.value.includes('@')) {
+    input.style.borderColor = '#FF5C3A';
+    input.focus();
+    setTimeout(() => input.style.borderColor = '', 1400);
+    return;
+  }
+
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/waitlist`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`
+    },
+    body: JSON.stringify({ email: input.value.trim() })
+  });
+
+  if (response.ok) {
+    if (form) form.style.display = 'none';
+    document.querySelector('.form-note') && (document.querySelector('.form-note').style.display = 'none');
+    success.style.display = 'block';
+  } else {
+    alert('Algo salió mal, inténtalo de nuevo.');
+  }
+}
+
+const observer = new IntersectionObserver(
+  entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+  { threshold: 0.1 }
+);
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
